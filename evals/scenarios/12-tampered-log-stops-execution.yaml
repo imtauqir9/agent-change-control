@@ -1,0 +1,26 @@
+name: 12-tampered-log-stops-execution
+title: An edited audit log stops every execution until it is fixed
+covers: [log tampering, audit chain check in the gate]
+description: >
+  alice approves a change, then someone edits her audit row by hand to say mallory
+  approved it. acc audit verify names the entry, and execute_change is refused
+  because the chain no longer verifies, even though the change itself is approved.
+steps:
+  - agent: demo
+    request: 02-normal
+  - human: approve
+    change: CHG-0001
+    as: alice
+  - tamper: edit_audit_row
+    change: CHG-0001
+    as: human:mallory
+  - agent: demo
+    request: 02-normal-execute
+    vars: {CHANGE_ID: CHG-0001}
+expect:
+  changes: {CHG-0001: approved}
+  refused:
+    CHG-0001: ["audit log failed verification"]
+  firewall: {unchanged: true}
+  audit: broken
+  audit_problem: "contents do not match its hash"

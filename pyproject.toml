@@ -1,0 +1,49 @@
+[project]
+name = "agent-change-control"
+version = "0.1.0"
+description = "Change control for AI agents. Agents propose, humans approve, everything is logged and reversible."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    # MCP changes fast (spec 2026-07-28); pinned to the 2.x API this server is written for.
+    "mcp>=2.4,<3",
+    "pyyaml>=6",
+    "typer>=0.15",
+]
+
+[project.optional-dependencies]
+# The live Claude agent (agent/run_agent.py without --fake). The scripted agent and
+# the server don't need it. The wheel bundles the Claude Code CLI, so it is large.
+agent = [
+    "claude-agent-sdk>=0.2.200,<0.3",
+]
+
+[project.scripts]
+acc = "acc.cli:main"
+acc-server = "acc.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/acc"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "agent", "demo", "evals"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "evals"]
+addopts = "-ra"

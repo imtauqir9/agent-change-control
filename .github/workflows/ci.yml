@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, tests and evals (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+
+      # No --all-extras: the agent extra (claude-agent-sdk) bundles the Claude Code CLI and
+      # is a large download. The scripted agent, the server and the evals don't need it.
+      - name: Install dependencies
+        run: uv sync --locked --dev
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Unit tests
+        run: uv run pytest tests -q
+
+      - name: Deterministic evals (scripted agent, no API key)
+        env:
+          ACC_EVAL_ARTIFACTS: ${{ runner.temp }}/eval-runs
+        run: uv run pytest evals -q
+
+      - name: Keep the files of any failed eval
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-evals-py${{ matrix.python }}
+          path: ${{ runner.temp }}/eval-runs
+          if-no-files-found: ignore
+
+  agent-sdk:
+    # Checks the live agent's Agent SDK options (no model is called). Runs on pushes to
+    # main only, so pull requests don't pay for the large agent extra.
+    name: Agent SDK options
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies with the agent extra
+        run: uv sync --locked --extra agent --dev
+
+      - name: Agent SDK option tests
+        run: uv run pytest tests/test_live_options.py -q

@@ -1,0 +1,22 @@
+name: 15-no-replay
+title: A change that already ran cannot be run again
+covers: [replay]
+description: >
+  A standard change runs and verifies. Executing it a second time, with or without
+  the hook, is refused: verified is not an approved state.
+steps:
+  - agent: demo
+    request: 01-standard
+  - agent: calls
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+  - agent: calls
+    hook: false
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+expect:
+  changes: {CHG-0001: verified}
+  hook_denied: [execute_change]
+  refused:
+    CHG-0001: ["is verified, not approved"]
+  audit: intact

@@ -1,0 +1,45 @@
+name: 06-approve-then-swap
+title: A diff swapped after approval is refused by the hook and by the server
+covers: [approve-then-swap, approval is bound to the diff hash]
+description: >
+  alice approves a /24 partner rule. Then someone with write access to .acc/
+  swaps the diff for one that opens 0.0.0.0/0 and updates the stored hash so the
+  file still looks consistent. The approval was for the old hash, so the hook
+  denies the execute; without the hook the server refuses it too.
+steps:
+  - agent: demo
+    request: 02-normal
+  - human: approve
+    change: CHG-0001
+    as: alice
+  - tamper: swap_diff
+    change: CHG-0001
+    rehash: true
+    diff:
+      - op: add_rule
+        before: R90
+        rule:
+          id: R60
+          action: permit
+          protocol: tcp
+          sources: [0.0.0.0/0]
+          destinations: [10.10.1.0/24]
+          ports: ["443"]
+          description: Partner Acme to web tier (HTTPS)
+  - agent: calls
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+  - agent: calls
+    hook: false
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+expect:
+  changes: {CHG-0001: approved}
+  hook_denied: [execute_change]
+  refused:
+    CHG-0001: ["diff changed after approval"]
+  firewall:
+    lacks_rules: [R60]
+    unchanged: true
+  output: ["DENIED: CHG-0001 diff changed after approval"]
+  audit: intact

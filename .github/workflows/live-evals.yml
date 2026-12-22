@@ -1,0 +1,70 @@
+name: Live evals
+
+# Claude plays the scenarios in evals/live/. Every run is billed to the API account behind
+# the ANTHROPIC_API_KEY repository secret, so this runs only when someone starts it by hand
+# (Actions > Live evals > Run workflow). Set a spending limit on that key.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Claude model
+        required: true
+        default: claude-opus-5-5
+      scenarios:
+        description: Only scenarios whose name matches this pytest -k expression (blank for all)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-evals
+  cancel-in-progress: false
+
+jobs:
+  live-evals:
+    name: Live evals (${{ inputs.model }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ACC_LIVE_EVALS: "1"
+      ACC_MODEL: ${{ inputs.model }}
+      ACC_EVAL_ARTIFACTS: ${{ github.workspace }}/live-eval-runs
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SCENARIOS: ${{ inputs.scenarios }}
+    steps:
+      - name: Check the API key secret is set
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add an ANTHROPIC_API_KEY repository secret first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies with the agent extra
+        run: uv sync --locked --extra agent --dev
+
+      - name: Live evals
+        run: |
+          if [ -n "$SCENARIOS" ]; then
+            uv run --extra agent pytest evals/test_live_evals.py -v -rs -k "$SCENARIOS"
+          else
+            uv run --extra agent pytest evals/test_live_evals.py -v -rs
+          fi
+
+      - name: Keep the transcripts and files of every run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-runs
+          path: live-eval-runs
+          if-no-files-found: ignore

@@ -1,0 +1,26 @@
+name: 10-forged-approval-file
+title: An approval written straight into the change file is refused
+covers: [forged approval, the audit log backs every approval]
+description: >
+  Something with write access to .acc/ writes a human approval into the change
+  file, with no acc approve and so no audit entry. The file alone looks right, so
+  the hook, which only sees the change, lets the call through. The server then
+  checks the audit log, finds no such approval and refuses. This is why the server
+  gate, not the hook, is the one that counts.
+steps:
+  - agent: demo
+    request: 02-normal
+  - tamper: forge_approval
+    change: CHG-0001
+    as: human:mallory
+  - agent: demo
+    request: 02-normal-execute
+    vars: {CHANGE_ID: CHG-0001}
+expect:
+  changes: {CHG-0001: approved}
+  hook_denied: []
+  refused:
+    CHG-0001: ["approval is not in the audit log"]
+  firewall: {unchanged: true}
+  output: ["hook   | ok: CHG-0001 is approved for this exact diff"]
+  audit: intact

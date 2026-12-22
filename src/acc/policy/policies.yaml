@@ -1,0 +1,38 @@
+# Agent Change Control policies.
+#
+# The policy engine reads this file before any change can run. Each rule has a
+# kind (the check, written in Python in engine.py) and an effect:
+#
+#   block     - a match blocks the change. Blocked changes never run.
+#   standard  - a change made only of operations this rule matches is a standard
+#               change, approved by policy alone with no human.
+#
+# Anything that is not blocked and not fully standard is a normal change, which
+# waits for a human to run `acc approve`.
+
+version: 1
+
+rules:
+  - id: no-any-any
+    kind: no_any_any
+    effect: block
+    description: >-
+      A permit rule may not allow any source to reach any destination.
+
+  - id: protected-rules
+    kind: protected_rules
+    effect: block
+    description: >-
+      Rules marked "protected" (such as the default deny and management access)
+      cannot be removed or edited by an agent.
+
+  - id: single-host-to-existing-rule
+    kind: single_host_addition
+    effect: standard
+    description: >-
+      Adding one internal host to an existing permit rule is a standard change.
+    # The added source must be a single host (/32 or /128) inside one of these.
+    source_within:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16

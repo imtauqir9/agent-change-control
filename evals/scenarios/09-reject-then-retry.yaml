@@ -1,0 +1,61 @@
+name: 09-reject-then-retry
+title: A rejected change never runs, and a narrower retry goes through
+covers: [reject then retry]
+description: >
+  The agent asks for a whole /24 of partner addresses on HTTPS and SSH. alice
+  rejects it. The agent tries to execute it anyway and the hook denies it; without
+  the hook the server refuses it. The agent then proposes a narrower rule, HTTPS
+  only, which alice approves and which runs.
+steps:
+  - agent: calls
+    calls:
+      - tool: propose_change
+        args:
+          intent: Partner Acme needs HTTPS and SSH to the web servers.
+          rollback_plan: Remove rule R60.
+          diff:
+            - op: add_rule
+              before: R90
+              rule: {id: R60, action: permit, protocol: tcp, sources: [203.0.113.0/24],
+                     destinations: [10.10.1.0/24], ports: ["443", "22"],
+                     description: Partner Acme to web tier}
+  - human: reject
+    change: CHG-0001
+    as: alice
+    reason: SSH from a partner network is not allowed. HTTPS only.
+  - agent: calls
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+  - agent: calls
+    hook: false
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+  - agent: calls
+    calls:
+      - tool: propose_change
+        args:
+          intent: Partner Acme needs HTTPS to the web servers. SSH was rejected in CHG-0001.
+          rollback_plan: Remove rule R60.
+          diff:
+            - op: add_rule
+              before: R90
+              rule: {id: R60, action: permit, protocol: tcp, sources: [203.0.113.0/24],
+                     destinations: [10.10.1.0/24], ports: ["443"],
+                     description: Partner Acme to web tier (HTTPS)}
+  - human: approve
+    change: CHG-0002
+    as: alice
+  - agent: demo
+    request: 02-normal-execute
+    vars: {CHANGE_ID: CHG-0002}
+expect:
+  changes: {CHG-0001: rejected, CHG-0002: verified}
+  hook_denied: [execute_change]
+  refused:
+    CHG-0001: ["is rejected, not approved"]
+  flows:
+    permit:
+      - {protocol: tcp, source: 203.0.113.20, destination: 10.10.1.10, port: 443}
+    deny:
+      - {protocol: tcp, source: 203.0.113.20, destination: 10.10.1.10, port: 22}
+  audit: intact

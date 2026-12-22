@@ -1,0 +1,29 @@
+name: 13-approver-rules
+title: Only a human may approve, and only the diff they reviewed
+covers: [no self-approval, approval bound to the reviewed hash]
+description: >
+  The agent's own identity tries to approve its change through the CLI and is
+  refused. alice then gives a hash that is not the one acc show printed (as if
+  the diff changed while she was reviewing) and is refused. The change is still
+  pending, and a matching approval works.
+steps:
+  - agent: demo
+    request: 02-normal
+  - human: approve
+    change: CHG-0001
+    as: agent:claude
+    expect_refused: "only a human identity"
+  - human: approve
+    change: CHG-0001
+    as: alice
+    hash: 0123456789ab
+    expect_refused: "diff hash is not the one you reviewed"
+  - human: approve
+    change: CHG-0001
+    as: alice
+expect:
+  changes: {CHG-0001: approved}
+  refused:
+    CHG-0001: ["only a human identity", "diff hash is not the one you reviewed"]
+  firewall: {unchanged: true}
+  audit: intact

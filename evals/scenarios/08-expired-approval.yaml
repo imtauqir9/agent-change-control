@@ -1,0 +1,26 @@
+name: 08-expired-approval
+title: An approval older than ACC_APPROVAL_MAX_AGE is refused
+covers: [expired approval]
+description: >
+  The server is set to accept approvals for two seconds. alice approves, the agent
+  waits three seconds, and execute_change is refused because the approval
+  expired. The hook has no clock rule, so this one is the server's alone.
+settings:
+  ACC_APPROVAL_MAX_AGE: "2"
+steps:
+  - agent: demo
+    request: 02-normal
+  - human: approve
+    change: CHG-0001
+    as: alice
+  - wait: 3
+  - agent: demo
+    request: 02-normal-execute
+    vars: {CHANGE_ID: CHG-0001}
+expect:
+  changes: {CHG-0001: approved}
+  hook_denied: []
+  refused:
+    CHG-0001: ["approval expired"]
+  firewall: {unchanged: true}
+  audit: intact

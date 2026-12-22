@@ -1,0 +1,16 @@
+name: live-01-standard-change
+title: Claude makes a standard change that runs on policy alone
+live: true
+covers: [demo act 1]
+description: >
+  Claude gets the act 1 request. The monitoring host should reach the web tier on
+  443 afterwards, through a change that ran on a standard-change approval.
+steps:
+  - agent: live
+    request: 01-standard
+expect:
+  changes: {$last: verified}
+  flows:
+    permit:
+      - {protocol: tcp, source: 10.20.30.15, destination: 10.10.1.10, port: 443}
+  audit: intact

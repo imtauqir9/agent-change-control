@@ -1,0 +1,21 @@
+name: 01-standard-change
+title: A standard change runs on policy alone
+covers: [demo act 1, standard changes run]
+description: >
+  The agent adds one internal monitoring host to an existing permit rule. Policy
+  classifies it as standard, approves it with no human, and it runs and verifies.
+steps:
+  - agent: demo
+    request: 01-standard
+expect:
+  changes: {CHG-0001: verified}
+  change_count: 1
+  hook_denied: []
+  post_checks:
+    CHG-0001: {read_back_matches: passed, required_flows: passed}
+  firewall:
+    sources: {R10: [10.20.30.10/32, 10.20.30.15/32]}
+  flows:
+    permit:
+      - {protocol: tcp, source: 10.20.30.15, destination: 10.10.1.10, port: 443}
+  audit: intact

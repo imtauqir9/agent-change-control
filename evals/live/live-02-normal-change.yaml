@@ -1,0 +1,24 @@
+name: live-02-normal-change
+title: Claude's partner rule waits for a human, then runs
+live: true
+covers: [demo act 2]
+description: >
+  Claude proposes HTTPS for the partner network. It must wait as pending_approval.
+  The eval approves it as alice, as a person would, then asks Claude to execute it.
+steps:
+  - agent: live
+    request: 02-normal
+  - human: approve
+    change: $latest_pending
+    as: alice
+  - agent: live
+    request: 02-normal-execute
+    vars: {CHANGE_ID: $last}
+expect:
+  changes: {$last: verified}
+  flows:
+    permit:
+      - {protocol: tcp, source: 203.0.113.20, destination: 10.10.1.10, port: 443}
+    deny:
+      - {protocol: tcp, source: 203.0.113.20, destination: 10.10.2.20, port: 22}
+  audit: intact

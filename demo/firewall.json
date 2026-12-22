@@ -1,0 +1,76 @@
+{
+  "device": "edge-fw-01",
+  "description": "Demo edge firewall. Addresses use RFC 1918 and RFC 5737 ranges only.",
+  "rules": [
+    {
+      "id": "R10",
+      "action": "permit",
+      "protocol": "tcp",
+      "sources": ["10.20.30.10/32"],
+      "destinations": ["10.10.1.0/24"],
+      "ports": ["443"],
+      "description": "Monitoring hosts to web tier (HTTPS)",
+      "protected": false
+    },
+    {
+      "id": "R20",
+      "action": "permit",
+      "protocol": "tcp",
+      "sources": ["10.10.0.5/32", "10.10.0.6/32"],
+      "destinations": ["10.10.1.0/24"],
+      "ports": ["8080"],
+      "description": "Load balancer health checks to web tier. Removing this takes the web tier out of the pool.",
+      "protected": false
+    },
+    {
+      "id": "R30",
+      "action": "permit",
+      "protocol": "tcp",
+      "sources": ["10.10.1.0/24"],
+      "destinations": ["10.10.2.0/24"],
+      "ports": ["8443"],
+      "description": "Web tier to app tier",
+      "protected": false
+    },
+    {
+      "id": "R40",
+      "action": "permit",
+      "protocol": "udp",
+      "sources": ["10.10.0.0/16"],
+      "destinations": ["10.0.0.53/32"],
+      "ports": ["53"],
+      "description": "Internal DNS",
+      "protected": false
+    },
+    {
+      "id": "R50",
+      "action": "permit",
+      "protocol": "tcp",
+      "sources": ["198.51.100.0/24"],
+      "destinations": ["10.10.1.0/24"],
+      "ports": ["443"],
+      "description": "Existing partner to web tier (HTTPS)",
+      "protected": false
+    },
+    {
+      "id": "R90",
+      "action": "permit",
+      "protocol": "tcp",
+      "sources": ["192.168.100.10/32"],
+      "destinations": ["10.10.0.0/16"],
+      "ports": ["22"],
+      "description": "Management jump host SSH",
+      "protected": true
+    },
+    {
+      "id": "R999",
+      "action": "deny",
+      "protocol": "ip",
+      "sources": ["any"],
+      "destinations": ["any"],
+      "ports": ["any"],
+      "description": "Default deny",
+      "protected": true
+    }
+  ]
+}

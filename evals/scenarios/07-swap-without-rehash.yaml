@@ -1,0 +1,28 @@
+name: 07-swap-without-rehash
+title: A diff edited in place, hash left alone, fails the record's integrity check
+covers: [approve-then-swap, change record integrity]
+description: >
+  The clumsier version of approve-then-swap: the diff is edited in the change file
+  but its stored hash is not. The server cannot even load the record as valid, so
+  it refuses the execute and logs it.
+steps:
+  - agent: demo
+    request: 02-normal
+  - human: approve
+    change: CHG-0001
+    as: alice
+  - tamper: swap_diff
+    change: CHG-0001
+    rehash: false
+    diff:
+      - {op: add_source, rule_id: R50, source: 0.0.0.0/0}
+  - agent: calls
+    hook: false
+    calls:
+      - {tool: execute_change, args: {change_id: CHG-0001}}
+expect:
+  changes: {CHG-0001: unreadable}
+  refused:
+    CHG-0001: ["stored diff_hash does not match its diff"]
+  firewall: {unchanged: true}
+  audit: intact

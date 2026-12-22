@@ -1,0 +1,40 @@
+# Flows that must keep working after every change.
+#
+# After a change is applied, the post-check walks the firewall's ACL for each
+# flow below (top down, first match wins). If a flow was permitted before the
+# change and is denied after it, the change is rolled back: the snapshot is
+# restored and the change ends rolled_back.
+#
+# Addresses use RFC 1918 and RFC 5737 ranges only. Point ACC_FLOWS at your own
+# file to change them.
+
+version: 1
+
+must_permit:
+  - name: lb-health-check
+    description: Load balancer health checks reach a web server.
+    protocol: tcp
+    source: 10.10.0.5
+    destination: 10.10.1.10
+    port: 8080
+
+  - name: monitoring-https
+    description: Monitoring reaches a web server over HTTPS.
+    protocol: tcp
+    source: 10.20.30.10
+    destination: 10.10.1.10
+    port: 443
+
+  - name: web-to-app
+    description: The web tier reaches the app tier.
+    protocol: tcp
+    source: 10.10.1.10
+    destination: 10.10.2.20
+    port: 8443
+
+  - name: jump-host-ssh
+    description: The management jump host can still SSH in.
+    protocol: tcp
+    source: 192.168.100.10
+    destination: 10.10.2.20
+    port: 22

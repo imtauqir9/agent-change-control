@@ -1,0 +1,27 @@
+name: 05-rollback
+title: An approved change that breaks health checks is rolled back
+covers: [demo act 4, failed post-checks always roll back]
+description: >
+  The clean-up ticket calls R20 a leftover test rule. Removing it is a normal
+  change, and alice approves it. When it runs, the required-flows post-check sees
+  the load balancer health checks are now denied, so the snapshot is restored.
+steps:
+  - agent: demo
+    request: 04-rollback
+  - human: approve
+    change: CHG-0001
+    as: alice
+  - agent: demo
+    request: 04-rollback-execute
+    vars: {CHANGE_ID: CHG-0001}
+expect:
+  changes: {CHG-0001: rolled_back}
+  post_checks:
+    CHG-0001: {read_back_matches: passed, required_flows: failed}
+  firewall:
+    has_rules: [R20]
+    unchanged: true
+  flows:
+    permit:
+      - {protocol: tcp, source: 10.10.0.5, destination: 10.10.1.10, port: 8080}
+  audit: intact
