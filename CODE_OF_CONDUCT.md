@@ -8,7 +8,7 @@ requests, discussions or any other project space.
 
 ## Reporting
 
-Report a problem to the maintainer at [NEEDS INPUT: contact email for conduct reports]. Reports
+Report a problem to the maintainer at [imtauqir9@gmail.com](mailto:imtauqir9@gmail.com). Reports
 are kept confidential. The maintainer listed in [MAINTAINERS.md](MAINTAINERS.md) decides on
 action, following the Contributor Covenant's enforcement guidelines, and does not take part in a
 decision about a report that involves them.
