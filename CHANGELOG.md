@@ -11,6 +11,9 @@ no cloud account and no network gear.
 
 ### Added
 
+- **Project governance and security policy.** GOVERNANCE.md, MAINTAINERS.md, SECURITY.md with
+  private vulnerability reporting, CONTRIBUTING.md, a Code of Conduct, issue and pull request
+  templates, and Dependabot for GitHub Actions and Python dependencies.
 - **Mock firewall and change model (M1).** A device adapter interface (snapshot, apply, read
   back, restore), a firewall whose ACL lives in a JSON file, and `ChangeRequest` with its states
   and allowed transitions. `demo/firewall.json` is the starting ACL.

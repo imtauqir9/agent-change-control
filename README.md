@@ -2,9 +2,8 @@
 
 Change control for AI agents. Agents propose, humans approve, everything is logged and reversible.
 
-<!-- Once the repo is on GitHub, replace OWNER and uncomment the badge:
-[![CI](https://github.com/OWNER/agent-change-control/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/agent-change-control/actions/workflows/ci.yml)
--->
+[![CI](https://github.com/imtauqir9/agent-change-control/actions/workflows/ci.yml/badge.svg)](https://github.com/imtauqir9/agent-change-control/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 **The one rule:** the agent can propose anything, but it can only execute what a human or a
 written policy has approved, and every step is recorded and reversible. The gate lives in the
@@ -262,9 +261,15 @@ Built by Imran, a dual CCIE who ran network change windows for years, to show th
 discipline that keeps production networks safe works for AI agents too. More at
 [imrantauqir.com](https://imrantauqir.com).
 
-## Contributing and license
+## Contributing, governance and security
 
-Issues and pull requests are welcome. Before you open a pull request:
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). How decisions are
+made is in [GOVERNANCE.md](GOVERNANCE.md), and the maintainers are in
+[MAINTAINERS.md](MAINTAINERS.md). Report anything that gets past the gate privately, as
+[SECURITY.md](SECURITY.md) explains. Everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
+Before you open a pull request:
 
 ```bash
 uv sync --dev
@@ -275,6 +280,8 @@ uv run pytest            # unit tests and the deterministic evals
 
 New gate behaviour should come with an eval scenario. Keep addresses in private and
 documentation ranges (RFC 1918, RFC 5737). The tests never call the Claude API.
+
+## License
 
 Licensed under the [Apache License 2.0](LICENSE). See [CHANGELOG.md](CHANGELOG.md) for what each
 release added.
