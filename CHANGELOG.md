@@ -4,6 +4,13 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- **The README demo command works on a fresh clone.** `demo/run_demo.sh` is now executable, so
+  `uv run demo/run_demo.sh` no longer fails with "Permission denied". A test checks the exec bit.
+
 ## 0.1.0 - 2026-12-23
 
 The first release: change control for AI agents on a mock firewall, runnable on a laptop with
