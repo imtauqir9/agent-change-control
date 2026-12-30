@@ -33,6 +33,12 @@ def run_demo(tmp_path, *args, stdin=subprocess.DEVNULL):
     )
 
 
+@pytest.mark.skipif(os.name == "nt", reason="no exec bit on Windows")
+def test_script_is_executable():
+    # The README runs `uv run demo/run_demo.sh`, which needs the exec bit.
+    assert os.access(SCRIPT, os.X_OK), f"{SCRIPT} is not executable"
+
+
 def test_all_four_acts_run_end_to_end(tmp_path):
     result = run_demo(tmp_path, "--fake", "--auto-approve", "--fast")
     assert result.returncode == 0, result.stdout + result.stderr
